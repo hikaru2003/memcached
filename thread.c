@@ -21,6 +21,7 @@
 
 int global_spin_rounds     = 30;
 int global_pause_per_round = 0;
+int global_max_backoff     = 0;   /* 0 = Mode A (fixed), >0 = Mode B (exp backoff) */
 
 #include "queue.h"
 #include "tls.h"
@@ -1139,8 +1140,17 @@ void memcached_thread_init(int nthreads, void *arg) {
     if (ppr_env) {
         global_pause_per_round = atoi(ppr_env);
     }
-    fprintf(stderr, "[spinlock] spin_rounds=%d  pause_per_round=%d\n",
-            global_spin_rounds, global_pause_per_round);
+    const char *mb_env = getenv("MEMCACHED_MAX_BACKOFF");
+    if (mb_env) {
+        global_max_backoff = atoi(mb_env);
+    }
+    if (global_max_backoff > 0) {
+        fprintf(stderr, "[spinlock] mode=exp-backoff  spin_rounds=%d  max_backoff=%d\n",
+                global_spin_rounds, global_max_backoff);
+    } else {
+        fprintf(stderr, "[spinlock] mode=fixed-N  spin_rounds=%d  pause_per_round=%d\n",
+                global_spin_rounds, global_pause_per_round);
+    }
 
     threads = calloc(nthreads, sizeof(LIBEVENT_THREAD));
     if (! threads) {
