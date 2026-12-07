@@ -1,0 +1,5 @@
+thread,slabs_total,item_total
+thread0,7,212475014
+thread1,8,211466946
+thread2,8,212258178
+thread3,8,212200352
