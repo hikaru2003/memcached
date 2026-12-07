@@ -1,0 +1,12 @@
+# Run info (exp-backoff sweep)
+- date: 2026-12-07 00:22:44
+- commit: 0780576d
+- branch: results
+- exp_backoff_bin: ./memcached_exp_backoff
+- master_bin: ./memcached_master
+- mutilate_bin: /users/Morisaki/mutilate/mutilate_p999
+- mc_threads: 4 (cpus: 0-3)
+- mut: -T 4 -c 1 -d 32 -r 1 -u 0.5
+- warmup: 120s / duration: 60s / runs: 3
+- spin_rounds: 30 (fixed)
+- max_backoff values: 1 2 4 8 16 32 64 128 256
