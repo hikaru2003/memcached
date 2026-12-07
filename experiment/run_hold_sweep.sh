@@ -39,7 +39,7 @@
 #     N<n>/stats.txt                     - mean QPS
 #
 # Prerequisites:
-#   - ./memcached_hold_debug: debug/hold-time-v2 ブランチのビルド
+#   - ./memcached_hold_debug: debug/hold-split ブランチのビルド
 #   - ../mutilate/mutilate_p999 (or set MUTILATE_BIN)
 #   - setup_perf_env.sh実施済み（SMT off / performance governor / turbo off）
 

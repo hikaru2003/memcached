@@ -14,6 +14,7 @@
 #       debug/handoff-latency         -> memcached_handoff_debug   (handoff latency 計測用)
 #       debug/unlock-latency          -> memcached_unlock_debug    (Phase 2: unlock latency)
 #       debug/hold-split              -> memcached_hold_debug      (Phase 2: item_lock / slabs_lock 分離 CS 長)
+#       debug/exp-backoff             -> memcached_exp_backoff     (Phase 2: 指数バックオフ比較)
 #   - leverich/mutilate (standard + p999 patched) のビルド
 #   - アーキテクチャ判定・env プリセット生成 (~/experiment_env.sh)
 #   - myfork remote (git@github.com:hikaru2003/memcached.git) 設定
@@ -210,6 +211,27 @@ if [ -z "$SKIP_BUILD" ]; then
     cp "$HOLD_BUILD_DIR/memcached" "$MC_DIR/memcached_hold_debug"
     echo "  Built: $MC_DIR/memcached_hold_debug"
     cd - >/dev/null
+
+    # debug/exp-backoff バイナリのビルド（指数バックオフ比較実験、Phase 2）
+    echo "  Building memcached_exp_backoff (debug/exp-backoff branch) ..."
+    EXP_BACKOFF_BUILD_DIR="${BASE_DIR}/memcached_expbackoff_src"
+    if [ -d "$EXP_BACKOFF_BUILD_DIR/.git" ]; then
+        git -C "$EXP_BACKOFF_BUILD_DIR" fetch origin debug/exp-backoff 2>&1 | tail -2 || true
+        git -C "$EXP_BACKOFF_BUILD_DIR" checkout debug/exp-backoff 2>&1 | tail -1 || true
+        git -C "$EXP_BACKOFF_BUILD_DIR" pull origin debug/exp-backoff 2>&1 | tail -2 || true
+    else
+        git clone --branch debug/exp-backoff "$MC_REPO" "$EXP_BACKOFF_BUILD_DIR"
+    fi
+    cd "$EXP_BACKOFF_BUILD_DIR"
+    ./autogen.sh 2>&1 | tail -3
+    ./configure 2>&1 | tail -5
+    make -j"$(nproc)" 2>&1 | tail -5
+    if [ ! -x "$EXP_BACKOFF_BUILD_DIR/memcached" ]; then
+        echo "[ERROR] memcached_exp_backoff build failed" >&2; exit 1
+    fi
+    cp "$EXP_BACKOFF_BUILD_DIR/memcached" "$MC_DIR/memcached_exp_backoff"
+    echo "  Built: $MC_DIR/memcached_exp_backoff"
+    cd - >/dev/null
 fi
 echo "[2/4] Done."
 
@@ -380,6 +402,7 @@ export MUTILATE_BIN="\${MUTILATE_DIR}/mutilate_p999"
 export MEMCACHED_HANDOFF_BIN="\${MC_DIR}/memcached_handoff_debug"
 export MEMCACHED_UNLOCK_BIN="\${MC_DIR}/memcached_unlock_debug"
 export MEMCACHED_HOLD_BIN="\${MC_DIR}/memcached_hold_debug"
+export MEMCACHED_EXP_BACKOFF_BIN="\${MC_DIR}/memcached_exp_backoff"
 
 # CPU affinity (memcached 0-3, mutilate 4-7)
 export MC_CPUS="${MC_CPUS_REC}"
@@ -441,6 +464,7 @@ echo "   memcached_wait_debug    : $MC_DIR/memcached_wait_debug"
 echo "   memcached_handoff_debug : $MC_DIR/memcached_handoff_debug"
 echo "   memcached_unlock_debug  : $MC_DIR/memcached_unlock_debug   (Phase 2 unlock latency)"
 echo "   memcached_hold_debug    : $MC_DIR/memcached_hold_debug     (Phase 2 CS 長)"
+echo "   memcached_exp_backoff   : $MC_DIR/memcached_exp_backoff   (Phase 2 指数バックオフ)"
 echo "   mutilate                : $MUTILATE_DIR/mutilate"
 echo "   mutilate_p999           : $MUTILATE_DIR/mutilate_p999"
 echo ""
