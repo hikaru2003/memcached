@@ -1,0 +1,2 @@
+label,ppr,mc_threads,mean_qps,n_samples,min_cy,mean_cy,p50_cy,p90_cy,p95_cy,p99_cy,p999_cy,max_cy,p50_us,p99_us
+N40,40,,2074567,31,26,38332.0,26.0,92.0,184.0,830978.2,1151426.6,1187032,0.0124,395.7039
